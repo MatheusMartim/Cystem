@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>MARTIM AI DOUBLE</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Orbitron',sans-serif;
+}
+
+body{
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    overflow:hidden;
+    background:#000;
+    color:white;
+}
+
+#matrix{
+    position:fixed;
+    width:100%;
+    height:100%;
+    z-index:-2;
+    top:0;
+    left:0;
+}
+
+body::before{
+    content:'';
+    position:fixed;
+    width:100%;
+    height:100%;
+    background:rgba(0,0,0,0.82);
+    z-index:-1;
+}
+
+.container{
+    width:100%;
+    max-width:470px;
+    padding:30px;
+    border-radius:35px;
+    background:#0a0a0ad9;
+    text-align:center;
+    border:1px solid #ffffff10;
+    backdrop-filter:blur(18px);
+
+    box-shadow:
+    0 0 20px #00e5ff33,
+    0 0 60px #000;
+}
+
+.robot-name{
+    font-size:12px;
+    letter-spacing:5px;
+    color:#00f5ff;
+    text-shadow:
+    0 0 10px #00f5ff,
+    0 0 25px #00f5ff;
+}
+
+.title{
+    font-size:30px;
+    font-weight:800;
+    color:#ff003c;
+    margin-top:10px;
+
+    text-shadow:
+    0 0 10px #ff003c,
+    0 0 30px #ff003c;
+}
+
+.accuracy-btn{
+    width:100%;
+    margin-top:20px;
+    padding:15px;
+    border:none;
+    border-radius:15px;
+    background:#111;
+    color:#7c4dff;
+    font-weight:800;
+    font-size:15px;
+
+    text-shadow:0 0 10px #7c4dff;
+
+    box-shadow:
+    0 0 20px #7c4dff44;
+}
+
+.stats{
+    display:flex;
+    gap:12px;
+    margin-top:18px;
+}
+
+.stat-box{
+    flex:1;
+    padding:15px 10px;
+    border-radius:18px;
+    background:#0f0f0f;
+    border:none;
+    cursor:pointer;
+    transition:0.25s;
+}
+
+.stat-box:hover{
+    transform:translateY(-4px) scale(1.03);
+}
+
+.stat-box:active{
+    transform:scale(0.95);
+}
+
+.stat-title{
+    font-size:12px;
+    margin-bottom:8px;
+    font-weight:700;
+    letter-spacing:1px;
+}
+
+.stat-number{
+    font-size:28px;
+    font-weight:800;
+}
+
+.green{
+    border:1px solid #00ff7f;
+    box-shadow:
+    0 0 20px #00ff7f55;
+}
+
+.green .stat-title,
+.green .stat-number{
+    color:#00ff7f;
+
+    text-shadow:
+    0 0 10px #00ff7f,
+    0 0 20px #00ff7f;
+}
+
+.white{
+    border:1px solid #ffffff;
+
+    box-shadow:
+    0 0 20px #ffffff55;
+}
+
+.white .stat-title,
+.white .stat-number{
+    color:#ffffff;
+
+    text-shadow:
+    0 0 10px #ffffff,
+    0 0 20px #ffffff;
+}
+
+.loss{
+    border:1px solid #ff003c;
+
+    box-shadow:
+    0 0 20px #ff003c55;
+}
+
+.loss .stat-title,
+.loss .stat-number{
+    color:#ff003c;
+
+    text-shadow:
+    0 0 10px #ff003c,
+    0 0 20px #ff003c;
+}
+
+.signal-btn{
+    width:100%;
+    margin-top:22px;
+    padding:18px;
+    border:none;
+    border-radius:18px;
+
+    background:#061b12;
+    border:1px solid #00ff7f;
+
+    color:#00ff7f;
+
+    font-size:14px;
+    font-weight:800;
+    letter-spacing:2px;
+
+    cursor:pointer;
+
+    text-shadow:
+    0 0 10px #00ff7f;
+
+    box-shadow:
+    0 0 25px #00ff7f33;
+
+    transition:0.3s;
+}
+
+.signal-btn:hover{
+    transform:scale(1.03);
+
+    background:#00ff7f;
+    color:#000;
+
+    box-shadow:
+    0 0 40px #00ff7f;
+}
+
+.signal-btn:disabled{
+    opacity:0.4;
+    cursor:not-allowed;
+}
+
+.signal-area{
+    margin-top:35px;
+}
+
+.target{
+    position:relative;
+    width:260px;
+    height:260px;
+    margin:auto;
+}
+
+.outer-ring{
+    position:absolute;
+    width:260px;
+    height:260px;
+    border-radius:50%;
+    border:3px solid #ff0066;
+
+    box-shadow:
+    0 0 20px #ff0066;
+
+    animation:rotate 8s linear infinite;
+}
+
+@keyframes rotate{
+    from{
+        transform:rotate(0deg);
+    }
+
+    to{
+        transform:rotate(360deg);
+    }
+}
+
+.center-ball{
+    width:140px;
+    height:140px;
+
+    border-radius:50%;
+
+    background:#050505;
+
+    border:4px solid #00ff7f;
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    font-size:70px;
+    font-weight:800;
+
+    color:#00ff7f;
+
+    text-shadow:
+    0 0 20px currentColor;
+
+    box-shadow:
+    0 0 40px currentColor;
+
+    position:absolute;
+
+    top:50%;
+    left:50%;
+
+    transform:translate(-50%,-50%);
+
+    transition:0.3s;
+}
+
+.timer{
+    margin-top:25px;
+    font-size:15px;
+
+    color:#00e5ff;
+
+    text-shadow:
+    0 0 10px #00e5ff;
+}
+
+.progress-container{
+    width:100%;
+    height:10px;
+
+    background:#111;
+
+    border-radius:20px;
+
+    overflow:hidden;
+
+    margin-top:10px;
+
+    box-shadow:
+    0 0 15px #00e5ff33;
+}
+
+.progress-bar{
+    height:100%;
+    width:100%;
+
+    background:linear-gradient(
+    90deg,
+    #00ff7f,
+    #00e5ff,
+    #7c4dff
+    );
+
+    transition:width 1s linear;
+}
+
+@media(max-width:500px){
+
+    .container{
+        margin:20px;
+        padding:25px;
+    }
+
+    .target{
+        transform:scale(0.9);
+    }
+}
+
+</style>
+
+</head>
+
+<body>
+
+<canvas id="matrix"></canvas>
+
+<div class="container">
+
+    <div class="robot-name">
+        CYBER AI SYSTEM
+    </div>
+
+    <div class="title">
+        MARTIM AI DOUBLE
+    </div>
+
+    <button class="accuracy-btn">
+        NEURAL ACCURACY 92%
+    </button>
+
+    <div class="stats">
+
+        <button class="stat-box green" onclick="addGreen()">
+
+            <div class="stat-title">
+                GREEN
+            </div>
+
+            <div class="stat-number" id="greenCount">
+                0
+            </div>
+
+        </button>
+
+        <button class="stat-box white" onclick="addWhite()">
+
+            <div class="stat-title">
+                BRANCO
+            </div>
+
+            <div class="stat-number" id="whiteCount">
+                0
+            </div>
+
+        </button>
+
+        <button class="stat-box loss" onclick="addLoss()">
+
+            <div class="stat-title">
+                LOSS
+            </div>
+
+            <div class="stat-number" id="lossCount">
+                0
+            </div>
+
+        </button>
+
+    </div>
+
+    <button class="signal-btn" id="signalBtn" onclick="generateSignal()">
+        GERAR ENTRADA
+    </button>
+
+    <div class="signal-area">
+
+        <div class="target">
+
+            <div class="outer-ring"></div>
+
+            <div class="center-ball" id="centerBall">
+                AI
+            </div>
+
+        </div>
+
+        <div class="timer" id="timer">
+            READY SYSTEM
+        </div>
+
+        <div class="progress-container">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+const canvas = document.getElementById("matrix");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+const letters = "01ABCDEFGHIJKLMNOPQRSTUVWXYZ#$%&*";
+const fontSize = 14;
+const columns = canvas.width / fontSize;
+const drops = Array(Math.floor(columns)).fill(1);
+
+function drawMatrix(){
+
+    ctx.fillStyle = "rgba(0,0,0,0.08)";
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+
+    ctx.fillStyle = "#00ff7f";
+    ctx.font = fontSize + "px monospace";
+
+    for(let i=0;i<drops.length;i++){
+
+        const text = letters[
+            Math.floor(Math.random()*letters.length)
+        ];
+
+        ctx.fillText(
+            text,
+            i*fontSize,
+            drops[i]*fontSize
+        );
+
+        if(
+            drops[i]*fontSize > canvas.height &&
+            Math.random() > 0.975
+        ){
+            drops[i] = 0;
+        }
+
+        drops[i]++;
+    }
+}
+
+setInterval(drawMatrix,33);
+
+window.addEventListener("resize",()=>{
+
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+});
+
+let green = 0;
+let white = 0;
+let loss = 0;
+
+function addGreen(){
+    green++;
+    document.getElementById("greenCount").innerHTML = green;
+}
+
+function addWhite(){
+    white++;
+    document.getElementById("whiteCount").innerHTML = white;
+}
+
+function addLoss(){
+    loss++;
+    document.getElementById("lossCount").innerHTML = loss;
+}
+
+let running = false;
+let interval = null;
+
+function generateSignal(){
+
+    if(running) return;
+
+    running = true;
+
+    const button = document.getElementById("signalBtn");
+    button.disabled = true;
+
+    const signals = [
+
+        {
+            icon:"🔴",
+            color:"#ff003c"
+        },
+
+        {
+            icon:"⚫",
+            color:"#ffffff"
+        }
+
+    ];
+
+    const random =
+    signals[
+        Math.floor(Math.random()*signals.length)
+    ];
+
+    const ball = document.getElementById("centerBall");
+
+    ball.innerHTML = random.icon;
+
+    ball.style.color = random.color;
+    ball.style.borderColor = random.color;
+    ball.style.boxShadow = "0 0 50px " + random.color;
+
+    startCooldown();
+}
+
+function startCooldown(){
+
+    let timeLeft = 240;
+    const totalTime = 240;
+
+    const timer = document.getElementById("timer");
+    const progress = document.getElementById("progressBar");
+    const button = document.getElementById("signalBtn");
+
+    progress.style.width = "100%";
+
+    updateTimer();
+
+    interval = setInterval(()=>{
+
+        timeLeft--;
+
+        updateTimer();
+
+        progress.style.width =
+        ((timeLeft / totalTime) * 100) + "%";
+
+        if(timeLeft <= 0){
+
+            clearInterval(interval);
+
+            running = false;
+
+            button.disabled = false;
+
+            timer.innerHTML = "SYSTEM READY";
+
+            progress.style.width = "100%";
+        }
+
+    },1000);
+
+    function updateTimer(){
+
+        const minutes =
+        Math.floor(timeLeft / 60);
+
+        const seconds =
+        timeLeft % 60;
+
+        const formattedSeconds =
+        seconds < 10
+        ? "0" + seconds
+        : seconds;
+
+        timer.innerHTML =
+        `SYSTEM COOLDOWN ${minutes}:${formattedSeconds}`;
+    }
+}
+
+</script>
+
+</body>
+</html>
